@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Fraud Analytics | Credit Card Fraud Shield{% endblock %}
+{% block page_heading %}Interactive Fraud Analytics (Chart.js){% endblock %}
+
+{% block content %}
+<section class="grid-2">
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fa-solid fa-chart-pie"></i> Fraud vs Genuine Predictions (SQLite)</h2>
+        </div>
+        <div class="chart-box">
+            <canvas id="fraudRatioChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fa-solid fa-coins"></i> Transaction Amount Distribution (Logged)</h2>
+        </div>
+        <div class="chart-box">
+            <canvas id="amountDistChart"></canvas>
+        </div>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h2><i class="fa-solid fa-chart-column"></i> Model Comparison Chart (From Trained Metadata)</h2>
+    </div>
+    <div class="chart-box tall">
+        <canvas id="modelComparisonChart"></canvas>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h2><i class="fa-solid fa-triangle-exclamation"></i> Recent Flagged Fraud Predictions</h2>
+    </div>
+    {% if recent_frauds %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Amount</th>
+                    <th>Fraud Score</th>
+                    <th>Source</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in recent_frauds %}
+                <tr>
+                    <td><code>{{ f.transaction_code }}</code></td>
+                    <td>${{ "%.2f"|format(f.transaction_amount) }}</td>
+                    <td><span class="status-badge badge-fraud">{{ "%.4f"|format(f.fraud_score) }}</span></td>
+                    <td><span class="tag">{{ f.source_type }}</span></td>
+                    <td>{{ f.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-shield-check"></i>
+        <p>No fraudulent predictions have been logged yet.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    if (typeof window.initAnalyticsCharts === "function") {
+        window.initAnalyticsCharts();
+    }
+});
+</script>
+{% endblock %}

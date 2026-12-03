@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Transaction History | Credit Card Fraud Shield{% endblock %}
+{% block page_heading %}Transaction Prediction History (SQLite){% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="card-header">
+        <h2><i class="fa-solid fa-filter"></i> Search, Filter &amp; Sort Predictions</h2>
+        <button type="button" id="clearHistoryBtn" class="btn btn-danger btn-sm">
+            <i class="fa-solid fa-trash"></i> Clear History
+        </button>
+    </div>
+
+    <form method="GET" action="{{ url_for('history_page') }}" class="filter-bar">
+        <input type="text" name="search" value="{{ search }}" placeholder="Search code, label, or source..." class="form-control">
+        <select name="label" class="form-control">
+            <option value="">All Predictions</option>
+            <option value="Genuine" {% if label_filter == 'Genuine' %}selected{% endif %}>Genuine</option>
+            <option value="Fraudulent" {% if label_filter == 'Fraudulent' %}selected{% endif %}>Fraudulent</option>
+        </select>
+        <select name="sort_by" class="form-control">
+            <option value="created_at" {% if sort_by == 'created_at' %}selected{% endif %}>Date &amp; Time</option>
+            <option value="transaction_amount" {% if sort_by == 'transaction_amount' %}selected{% endif %}>Amount</option>
+            <option value="fraud_score" {% if sort_by == 'fraud_score' %}selected{% endif %}>Fraud Score</option>
+            <option value="predicted_class" {% if sort_by == 'predicted_class' %}selected{% endif %}>Prediction Class</option>
+        </select>
+        <select name="sort_dir" class="form-control">
+            <option value="desc" {% if sort_dir == 'desc' %}selected{% endif %}>Descending</option>
+            <option value="asc" {% if sort_dir == 'asc' %}selected{% endif %}>Ascending</option>
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+    </form>
+
+    <p class="muted">Showing {{ rows|length }} of {{ total_rows }} recorded prediction(s).</p>
+
+    {% if rows %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Amount</th>
+                    <th>Prediction Result</th>
+                    <th>Model Fraud Score</th>
+                    <th>Threshold</th>
+                    <th>Source</th>
+                    <th>Date &amp; Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    <td><code>{{ row.transaction_code }}</code></td>
+                    <td>${{ "%.2f"|format(row.transaction_amount) }}</td>
+                    <td>
+                        <span class="status-badge {% if row.predicted_class == 1 %}badge-fraud{% else %}badge-genuine{% endif %}">
+                            {{ row.prediction_label }}
+                        </span>
+                    </td>
+                    <td>{{ "%.4f"|format(row.fraud_score) }}</td>
+                    <td>{{ "%.2f"|format(row.threshold_used) }}</td>
+                    <td><span class="tag">{{ row.source_type }}</span></td>
+                    <td>{{ row.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination-bar">
+        {% if page > 1 %}
+        <a href="{{ url_for('history_page', page=page-1, search=search, label=label_filter, sort_by=sort_by, sort_dir=sort_dir) }}" class="btn btn-outline btn-sm">&laquo; Previous</a>
+        {% endif %}
+        <span class="muted">Page {{ page }} of {{ total_pages }}</span>
+        {% if page < total_pages %}
+        <a href="{{ url_for('history_page', page=page+1, search=search, label=label_filter, sort_by=sort_by, sort_dir=sort_dir) }}" class="btn btn-outline btn-sm">Next &raquo;</a>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-database"></i>
+        <p>No matching transaction history records found in SQLite.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

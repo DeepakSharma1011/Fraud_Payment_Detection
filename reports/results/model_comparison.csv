@@ -1,0 +1,5 @@
+model_name,imbalance_method,threshold,val_f1_at_threshold,accuracy,precision,recall,f1_score,roc_auc,pr_auc,tn,fp,fn,tp
+Logistic Regression,Class Weights (balanced),0.9,0.3761,0.9958,0.2625,0.8316,0.399,0.9657,0.6719,56429,222,16,79
+Decision Tree,Class Weights (balanced),0.1,0.2717,0.9952,0.2256,0.7789,0.3499,0.8887,0.5375,56397,254,21,74
+Random Forest,Class Weights (balanced_subsample),0.55,0.8951,0.9995,0.9452,0.7263,0.8214,0.932,0.8125,56647,4,26,69
+Gradient Boosting,"SMOTE (sampling_strategy=0.2, train-only)",0.9,0.8609,0.9995,0.9125,0.7684,0.8343,0.9796,0.785,56644,7,22,73

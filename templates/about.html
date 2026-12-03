@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}About Project | Credit Card Fraud Shield{% endblock %}
+{% block page_heading %}About Project &amp; System Architecture{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="card-header">
+        <h2><i class="fa-solid fa-graduation-cap"></i> Academic Capstone Overview</h2>
+    </div>
+    <p>
+        <strong>Credit Card Fraud Detection Using Machine Learning</strong> is an end-to-end financial anomaly
+        detection capstone combining Google Colab ML experimentation, Google Drive artifact storage, and a
+        production-style Flask + SQLite web application.
+    </p>
+    <div class="grid-2">
+        <div>
+            <h3>Leakage-Free ML Methodology</h3>
+            <ul class="clean-list">
+                <li>Official Kaggle ULB dataset (<code>Time</code>, <code>V1&ndash;V28</code>, <code>Amount</code>, <code>Class</code>).</li>
+                <li>Exact duplicate transactions removed prior to splitting to eliminate train-test overlap.</li>
+                <li>Stratified 80/20 split keeping the test set completely untouched until final evaluation.</li>
+                <li>Median imputation &amp; <code>StandardScaler</code> fitted strictly on training data.</li>
+                <li>SMOTE and class weights applied exclusively inside training/validation folds.</li>
+                <li>Classification threshold tuned on an internal training validation split.</li>
+            </ul>
+        </div>
+        <div>
+            <h3>Ethical &amp; Technical Disclaimer</h3>
+            <ul class="clean-list">
+                <li>Model predictions are Machine Learning classifications, not real banking authorizations.</li>
+                <li>Output fraud scores are uncalibrated risk scores rather than true real-world probabilities.</li>
+                <li>No sensitive cardholder PII (PAN, CVV, names) is collected or persisted in SQLite.</li>
+                <li>Flask loads the exact Joblib artifacts saved from Colab/<code>train_model.py</code> without retraining.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}

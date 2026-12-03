@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Credit Card Fraud Shield{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=asset_version) }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Fraud Shield Logo" class="brand-logo">
+                <div>
+                    <div class="brand-title">FraudShield ML</div>
+                    <div class="brand-subtitle">Banking Security Console</div>
+                </div>
+                <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('index') }}" class="nav-item {% if request.endpoint == 'index' %}active{% endif %}">
+                    <i class="fa-solid fa-house"></i><span>Home</span>
+                </a>
+                <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('predict_page') }}" class="nav-item {% if request.endpoint == 'predict_page' %}active{% endif %}">
+                    <i class="fa-solid fa-shield-halved"></i><span>Fraud Detection</span>
+                </a>
+                <a href="{{ url_for('history_page') }}" class="nav-item {% if request.endpoint == 'history_page' %}active{% endif %}">
+                    <i class="fa-solid fa-clock-rotate-left"></i><span>Transaction History</span>
+                </a>
+                <a href="{{ url_for('model_performance_page') }}" class="nav-item {% if request.endpoint == 'model_performance_page' %}active{% endif %}">
+                    <i class="fa-solid fa-chart-line"></i><span>Model Performance</span>
+                </a>
+                <a href="{{ url_for('analytics_page') }}" class="nav-item {% if request.endpoint == 'analytics_page' %}active{% endif %}">
+                    <i class="fa-solid fa-chart-pie"></i><span>Fraud Analytics</span>
+                </a>
+                <a href="{{ url_for('about_page') }}" class="nav-item {% if request.endpoint == 'about_page' %}active{% endif %}">
+                    <i class="fa-solid fa-circle-info"></i><span>About Project</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-pill {% if model_ready %}status-online{% else %}status-offline{% endif %}">
+                    <span class="dot"></span>
+                    <span>
+                        {% if model_ready %}
+                            Model Ready: {{ active_model_name }}
+                        {% else %}
+                            Model Artifacts Pending
+                        {% endif %}
+                    </span>
+                </div>
+                {% if model_ready %}
+                <div class="meta-caption">Threshold: {{ "%.2f"|format(active_threshold) }}</div>
+                {% endif %}
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            <header class="topbar">
+                <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="topbar-title">
+                    {% block page_heading %}Credit Card Fraud Detection Using Machine Learning{% endblock %}
+                </div>
+                <div class="topbar-actions">
+                    <a href="{{ url_for('predict_page') }}" class="btn btn-primary btn-sm">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i> Screen Transaction
+                    </a>
+                </div>
+            </header>
+
+            {% if model_error %}
+            <div class="alert-banner alert-warning">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div>
+                    <strong>Trained Model Not Loaded:</strong> {{ model_error }}
+                </div>
+            </div>
+            {% endif %}
+
+            <main class="content-area">
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="app-footer">
+                <span>Academic Capstone Project &mdash; Machine Learning classification only; not a live banking authorization engine.</span>
+            </footer>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+    <script src="{{ url_for('static', filename='js/script.js', v=asset_version) }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

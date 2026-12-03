@@ -1,0 +1,20 @@
+# Python & Virtual Environments
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Kaggle dataset (150.8 MB - exceeds GitHub 100 MB file limit)
+dataset/creditcard.csv
+
+# Local SQLite database & generated batch outputs
+database/transactions.db
+database/batch_outputs/*.csv
+
+# Logs & environment files
+*.log
+.env
+.DS_Store
+Thumbs.db

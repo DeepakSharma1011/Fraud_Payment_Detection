@@ -1,0 +1,17 @@
+model_name,class_or_avg,precision,recall,f1_score,support
+Logistic Regression,Genuine,0.9997,0.9961,0.9979,56651
+Logistic Regression,Fraudulent,0.2625,0.8316,0.399,95
+Logistic Regression,macro avg,0.6311,0.9138,0.6984,56746
+Logistic Regression,weighted avg,0.9985,0.9958,0.9969,56746
+Decision Tree,Genuine,0.9996,0.9955,0.9976,56651
+Decision Tree,Fraudulent,0.2256,0.7789,0.3499,95
+Decision Tree,macro avg,0.6126,0.8872,0.6737,56746
+Decision Tree,weighted avg,0.9983,0.9952,0.9965,56746
+Random Forest,Genuine,0.9995,0.9999,0.9997,56651
+Random Forest,Fraudulent,0.9452,0.7263,0.8214,95
+Random Forest,macro avg,0.9724,0.8631,0.9106,56746
+Random Forest,weighted avg,0.9995,0.9995,0.9994,56746
+Gradient Boosting,Genuine,0.9996,0.9999,0.9997,56651
+Gradient Boosting,Fraudulent,0.9125,0.7684,0.8343,95
+Gradient Boosting,macro avg,0.9561,0.8841,0.917,56746
+Gradient Boosting,weighted avg,0.9995,0.9995,0.9995,56746

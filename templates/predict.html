@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block title %}Fraud Detection | Credit Card Fraud Shield{% endblock %}
+{% block page_heading %}Transaction Fraud Screening (Single &amp; Batch CSV){% endblock %}
+
+{% block content %}
+<div class="tabs-bar">
+    <button class="tab-btn active" data-tab="singleTab"><i class="fa-solid fa-credit-card"></i> Single Transaction Prediction</button>
+    <button class="tab-btn" data-tab="batchTab"><i class="fa-solid fa-file-csv"></i> Batch CSV Upload</button>
+</div>
+
+<section id="singleTab" class="tab-panel active">
+    <div class="card note-box">
+        <i class="fa-solid fa-circle-info"></i>
+        <div>
+            <strong>Why V1&ndash;V28 PCA Features Are Required:</strong>
+            To protect cardholder privacy, the Kaggle dataset replaces raw banking details with 28 Principal Component Analysis (PCA) numerical features (<code>V1</code>&ndash;<code>V28</code>), alongside <code>Time</code> and <code>Amount</code>. Ordinary cardholders cannot read V1&ndash;V28 from a physical card; use the dataset samples below (when model metadata is loaded) or enter all 30 numeric values.
+        </div>
+    </div>
+
+    {% if samples %}
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fa-solid fa-vial"></i> Load Real Test-Set Samples from Model Metadata</h2>
+        </div>
+        <div class="sample-buttons">
+            {% for s in samples %}
+            <button type="button" class="btn btn-outline btn-sm sample-load-btn"
+                    data-sample='{{ s.features | tojson }}'>
+                <i class="fa-solid fa-bolt"></i> {{ s.name }} (Actual: {{ s.actual_class_label }})
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fa-solid fa-sliders"></i> Enter All 30 Transaction Features</h2>
+        </div>
+        <form id="singlePredictForm" novalidate>
+            <div class="features-grid">
+                {% for feat in feature_names %}
+                <div class="form-group">
+                    <label for="feat_{{ feat }}">{{ feat }} <span class="req">*</span></label>
+                    <input
+                        type="number"
+                        step="any"
+                        id="feat_{{ feat }}"
+                        name="{{ feat }}"
+                        class="form-control feature-input"
+                        placeholder="0.0"
+                        {% if feat in ['Time', 'Amount'] %}min="0"{% endif %}
+                        required
+                    >
+                    <div class="field-error" id="err_{{ feat }}"></div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div id="singleFormError" class="alert-banner alert-danger hidden"></div>
+
+            <div class="form-actions">
+                <button type="submit" id="predictSubmitBtn" class="btn btn-primary">
+                    <i class="fa-solid fa-shield-halved"></i> Predict Transaction
+                </button>
+                <button type="button" id="resetFormBtn" class="btn btn-outline">
+                    <i class="fa-solid fa-rotate-left"></i> Reset Form
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div id="singleLoading" class="loading-box hidden">
+        <div class="spinner"></div>
+        <span>Evaluating transaction through preprocessing pipeline and trained ML classifier...</span>
+    </div>
+
+    <div id="singleResultCard" class="card result-card hidden">
+        <div class="result-header">
+            <div>
+                <span class="muted">Transaction Code: <code id="resTxnCode"></code></span>
+                <h2 id="resLabelHeading">Prediction Result</h2>
+            </div>
+            <span id="resStatusBadge" class="status-badge"></span>
+        </div>
+        <div class="result-metrics">
+            <div class="result-box">
+                <span>Model Fraud Score</span>
+                <strong id="resFraudScore"></strong>
+            </div>
+            <div class="result-box">
+                <span>Classification Threshold</span>
+                <strong id="resThreshold"></strong>
+            </div>
+            <div class="result-box">
+                <span>Transaction Amount</span>
+                <strong id="resAmount"></strong>
+            </div>
+            <div class="result-box">
+                <span>Model Used</span>
+                <strong id="resModelName"></strong>
+            </div>
+        </div>
+        <div id="resWarningBanner" class="alert-banner"></div>
+        <p class="muted small-note" id="resScoreNote"></p>
+    </div>
+</section>
+
+<section id="batchTab" class="tab-panel">
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fa-solid fa-cloud-arrow-up"></i> Batch CSV Transaction Screening</h2>
+        </div>
+        <p class="muted">
+            Upload a CSV containing the 30 required columns (<code>Time</code>, <code>V1</code>&ndash;<code>V28</code>, <code>Amount</code>).
+            The <code>Class</code> column is optional and is never used as an input feature.
+        </p>
+
+        <form id="batchUploadForm" enctype="multipart/form-data" novalidate>
+            <div class="upload-zone" id="uploadZone">
+                <i class="fa-solid fa-file-arrow-up"></i>
+                <p>Drag &amp; drop a <code>.csv</code> or <code>.xlsx</code> file here</p>
+                <button type="button" id="browseBatchFileBtn" class="btn btn-outline btn-sm upload-browse-btn">
+                    <i class="fa-solid fa-folder-open"></i> Choose File
+                </button>
+                <input
+                    type="file"
+                    id="batchCsvFile"
+                    name="file"
+                    class="sr-only-file"
+                    accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                >
+                <div id="selectedFileInfo" class="selected-file-info hidden"></div>
+            </div>
+            <div id="batchFormError" class="alert-banner alert-danger hidden"></div>
+            <div class="form-actions">
+                <button type="submit" id="batchSubmitBtn" class="btn btn-primary">
+                    <i class="fa-solid fa-play"></i> Run Batch Prediction
+                </button>
+                <a href="{{ url_for('api_sample_batch_csv') }}" id="downloadSampleCsvBtn" class="btn btn-outline" download="sample_batch_test.csv">
+                    <i class="fa-solid fa-download"></i> Download Sample CSV
+                </a>
+            </div>
+        </form>
+
+        <div id="batchLoading" class="loading-box hidden">
+            <div class="spinner"></div>
+            <span>Processing CSV rows and persisting batch results to SQLite...</span>
+        </div>
+
+        <div id="batchResultBox" class="hidden">
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label">Batch Code</div>
+                    <div class="kpi-value small" id="batchCodeVal"></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Screened</div>
+                    <div class="kpi-value" id="batchTotalVal"></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Genuine</div>
+                    <div class="kpi-value text-success" id="batchGenuineVal"></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Flagged Fraud</div>
+                    <div class="kpi-value text-danger" id="batchFraudVal"></div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a id="batchDownloadLink" href="#" class="btn btn-primary">
+                    <i class="fa-solid fa-download"></i> Download Output CSV
+                </a>
+            </div>
+
+            <h3>Preview (First 25 Rows)</h3>
+            <div class="table-responsive">
+                <table class="data-table" id="batchPreviewTable">
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Time</th>
+                            <th>Amount</th>
+                            <th>Predicted Class</th>
+                            <th>Prediction Label</th>
+                            <th>Fraud Score</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

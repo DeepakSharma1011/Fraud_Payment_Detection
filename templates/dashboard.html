@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Credit Card Fraud Shield{% endblock %}
+{% block page_heading %}Operational Fraud Monitoring Dashboard{% endblock %}
+
+{% block content %}
+{% if db_error %}
+<div class="alert-banner alert-danger">{{ db_error }}</div>
+{% endif %}
+
+<section class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Logged Predictions (SQLite)</div>
+        <div class="kpi-value">{{ stats.total_count }}</div>
+        <div class="kpi-sub">Actual inferences stored locally</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Genuine Transactions</div>
+        <div class="kpi-value text-success">{{ stats.genuine_count }}</div>
+        <div class="kpi-sub">Classified below fraud threshold</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Fraudulent Alerts</div>
+        <div class="kpi-value text-danger">{{ stats.fraud_count }}</div>
+        <div class="kpi-sub">Flagged above fraud threshold</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Predicted Fraud Rate</div>
+        <div class="kpi-value text-accent">{{ "%.2f"|format(stats.fraud_rate) }}%</div>
+        <div class="kpi-sub">Avg. Model Score: {{ "%.4f"|format(stats.avg_score) }}</div>
+    </div>
+</section>
+
+<section class="grid-2">
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fa-solid fa-microchip"></i> Active Model Information</h2>
+            <a href="{{ url_for('model_performance_page') }}" class="link-subtle">Full Metrics &rarr;</a>
+        </div>
+        {% if metadata %}
+        <div class="info-list">
+            <div class="info-row"><span>Selected Classifier</span><strong>{{ metadata.best_model_name }}</strong></div>
+            <div class="info-row"><span>Classification Threshold</span><strong>{{ "%.2f"|format(metadata.classification_threshold) }}</strong></div>
+            <div class="info-row"><span>Test PR-AUC</span><strong>{{ "%.4f"|format(metadata.best_metrics.pr_auc) }}</strong></div>
+            <div class="info-row"><span>Test F1 Score</span><strong>{{ "%.4f"|format(metadata.best_metrics.f1_score) }}</strong></div>
+            <div class="info-row"><span>Test Recall / Precision</span><strong>{{ "%.4f"|format(metadata.best_metrics.recall) }} / {{ "%.4f"|format(metadata.best_metrics.precision) }}</strong></div>
+            <div class="info-row"><span>Score Calibration</span><strong>Uncalibrated ML Risk Score</strong></div>
+        </div>
+        {% else %}
+        <p class="muted">No trained model metadata loaded yet. Place trained `.pkl` files in `models/` to view live model metrics.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fa-solid fa-database"></i> Training Dataset Statistics</h2>
+        </div>
+        {% if metadata and metadata.dataset_stats %}
+        {% set ds = metadata.dataset_stats %}
+        <div class="info-list">
+            <div class="info-row"><span>Original Rows</span><strong>{{ "{:,}".format(ds.initial_rows) }}</strong></div>
+            <div class="info-row"><span>Duplicates Removed</span><strong>{{ "{:,}".format(ds.duplicates_removed) }}</strong></div>
+            <div class="info-row"><span>Cleaned Dataset Rows</span><strong>{{ "{:,}".format(ds.cleaned_rows) }}</strong></div>
+            <div class="info-row"><span>Genuine / Fraud Records</span><strong>{{ "{:,}".format(ds.genuine_count) }} / {{ "{:,}".format(ds.fraud_count) }}</strong></div>
+            <div class="info-row"><span>Dataset Fraud Percentage</span><strong>{{ "%.4f"|format(ds.fraud_percentage) }}%</strong></div>
+            <div class="info-row"><span>Train / Untouched Test Split</span><strong>{{ "{:,}".format(metadata.train_size) }} / {{ "{:,}".format(metadata.test_size) }}</strong></div>
+        </div>
+        {% else %}
+        <p class="muted">Dataset statistics are populated automatically from `model_metadata.pkl` after model training.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h2><i class="fa-solid fa-clock-rotate-left"></i> Recent Predictions (Live from SQLite)</h2>
+        <a href="{{ url_for('history_page') }}" class="btn btn-outline btn-sm">View Full History</a>
+    </div>
+    {% if recent_rows %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Amount</th>
+                    <th>Prediction</th>
+                    <th>Model Fraud Score</th>
+                    <th>Source</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in recent_rows %}
+                <tr>
+                    <td><code>{{ row.transaction_code }}</code></td>
+                    <td>${{ "%.2f"|format(row.transaction_amount) }}</td>
+                    <td>
+                        <span class="status-badge {% if row.predicted_class == 1 %}badge-fraud{% else %}badge-genuine{% endif %}">
+                            {{ row.prediction_label }}
+                        </span>
+                    </td>
+                    <td>{{ "%.4f"|format(row.fraud_score) }}</td>
+                    <td><span class="tag">{{ row.source_type }}</span></td>
+                    <td>{{ row.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-inbox"></i>
+        <p>No predictions recorded yet. Run a single transaction check or upload a CSV batch to populate live dashboard metrics.</p>
+        <a href="{{ url_for('predict_page') }}" class="btn btn-primary btn-sm">Run First Prediction</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

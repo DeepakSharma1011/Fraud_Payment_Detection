@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Model Performance | Credit Card Fraud Shield{% endblock %}
+{% block page_heading %}Model Evaluation &amp; Comparison Metrics{% endblock %}
+
+{% block content %}
+{% if metadata %}
+{% set best = metadata.best_metrics %}
+<section class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Selected Best Model</div>
+        <div class="kpi-value small">{{ metadata.best_model_name }}</div>
+        <div class="kpi-sub">Threshold: {{ "%.2f"|format(metadata.classification_threshold) }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Precision / Recall</div>
+        <div class="kpi-value small">{{ "%.4f"|format(best.precision) }} / {{ "%.4f"|format(best.recall) }}</div>
+        <div class="kpi-sub">Untouched Test Set</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">F1 Score / Accuracy</div>
+        <div class="kpi-value small">{{ "%.4f"|format(best.f1_score) }} / {{ "%.4f"|format(best.accuracy) }}</div>
+        <div class="kpi-sub">Selected via imbalanced metrics</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">ROC-AUC / PR-AUC</div>
+        <div class="kpi-value small">{{ "%.4f"|format(best.roc_auc) }} / {{ "%.4f"|format(best.pr_auc) }}</div>
+        <div class="kpi-sub">PR-AUC prioritized for rarity</div>
+    </div>
+</section>
+
+<section class="grid-2">
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fa-solid fa-border-all"></i> Best Model Confusion Matrix</h2>
+        </div>
+        {% set cm = best.confusion_matrix %}
+        <div class="cm-grid">
+            <div class="cm-cell tn"><span>True Negative (Genuine)</span><strong>{{ cm.tn }}</strong></div>
+            <div class="cm-cell fp"><span>False Positive (False Alarm)</span><strong>{{ cm.fp }}</strong></div>
+            <div class="cm-cell fn"><span>False Negative (Missed Fraud)</span><strong>{{ cm.fn }}</strong></div>
+            <div class="cm-cell tp"><span>True Positive (Caught Fraud)</span><strong>{{ cm.tp }}</strong></div>
+        </div>
+        <p class="muted small-note">
+            {{ metadata.score_description }}
+        </p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fa-solid fa-scale-balanced"></i> Imbalance &amp; Selection Rationale</h2>
+        </div>
+        <p>
+            Because fraudulent transactions represent a tiny minority of credit card activity,
+            accuracy alone is misleading (a naive all-genuine model achieves &gt;99.8% accuracy while catching 0% fraud).
+            Therefore, model selection weights <strong>PR-AUC, F1 Score, Recall, and Precision</strong>.
+        </p>
+        {% if metadata.imbalance_check %}
+        <div class="info-list">
+            <div class="info-row"><span>LogReg Class Weights (Val PR-AUC)</span><strong>{{ "%.4f"|format(metadata.imbalance_check.logreg_class_weights_val_pr_auc) }}</strong></div>
+            <div class="info-row"><span>LogReg Train-Only SMOTE (Val PR-AUC)</span><strong>{{ "%.4f"|format(metadata.imbalance_check.logreg_smote_val_pr_auc) }}</strong></div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h2><i class="fa-solid fa-table"></i> Four-Algorithm Comparison (Untouched Test Split)</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Algorithm</th>
+                    <th>Imbalance Strategy</th>
+                    <th>Threshold</th>
+                    <th>Accuracy</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1 Score</th>
+                    <th>ROC-AUC</th>
+                    <th>PR-AUC</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in metadata.model_comparison %}
+                <tr class="{% if row.model_name == metadata.best_model_name %}highlight-row{% endif %}">
+                    <td><strong>{{ row.model_name }}</strong></td>
+                    <td>{{ row.imbalance_method }}</td>
+                    <td>{{ "%.2f"|format(row.threshold) }}</td>
+                    <td>{{ "%.4f"|format(row.accuracy) }}</td>
+                    <td>{{ "%.4f"|format(row.precision) }}</td>
+                    <td>{{ "%.4f"|format(row.recall) }}</td>
+                    <td>{{ "%.4f"|format(row.f1_score) }}</td>
+                    <td>{{ "%.4f"|format(row.roc_auc) }}</td>
+                    <td><strong>{{ "%.4f"|format(row.pr_auc) }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% else %}
+<div class="card empty-state">
+    <i class="fa-solid fa-chart-line"></i>
+    <p>Model performance metrics will appear here once `models/model_metadata.pkl` is loaded.</p>
+</div>
+{% endif %}
+{% endblock %}

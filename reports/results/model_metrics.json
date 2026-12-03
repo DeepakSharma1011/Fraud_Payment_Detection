@@ -1,0 +1,128 @@
+{
+  "best_model_name": "Gradient Boosting",
+  "classification_threshold": 0.9,
+  "is_probability_calibrated": false,
+  "model_comparison": [
+    {
+      "model_name": "Logistic Regression",
+      "imbalance_method": "Class Weights (balanced)",
+      "threshold": 0.9,
+      "val_f1_at_threshold": 0.3761,
+      "accuracy": 0.9958,
+      "precision": 0.2625,
+      "recall": 0.8316,
+      "f1_score": 0.399,
+      "roc_auc": 0.9657,
+      "pr_auc": 0.6719,
+      "confusion_matrix": {
+        "tn": 56429,
+        "fp": 222,
+        "fn": 16,
+        "tp": 79
+      }
+    },
+    {
+      "model_name": "Decision Tree",
+      "imbalance_method": "Class Weights (balanced)",
+      "threshold": 0.1,
+      "val_f1_at_threshold": 0.2717,
+      "accuracy": 0.9952,
+      "precision": 0.2256,
+      "recall": 0.7789,
+      "f1_score": 0.3499,
+      "roc_auc": 0.8887,
+      "pr_auc": 0.5375,
+      "confusion_matrix": {
+        "tn": 56397,
+        "fp": 254,
+        "fn": 21,
+        "tp": 74
+      }
+    },
+    {
+      "model_name": "Random Forest",
+      "imbalance_method": "Class Weights (balanced_subsample)",
+      "threshold": 0.55,
+      "val_f1_at_threshold": 0.8951,
+      "accuracy": 0.9995,
+      "precision": 0.9452,
+      "recall": 0.7263,
+      "f1_score": 0.8214,
+      "roc_auc": 0.932,
+      "pr_auc": 0.8125,
+      "confusion_matrix": {
+        "tn": 56647,
+        "fp": 4,
+        "fn": 26,
+        "tp": 69
+      }
+    },
+    {
+      "model_name": "Gradient Boosting",
+      "imbalance_method": "SMOTE (sampling_strategy=0.2, train-only)",
+      "threshold": 0.9,
+      "val_f1_at_threshold": 0.8609,
+      "accuracy": 0.9995,
+      "precision": 0.9125,
+      "recall": 0.7684,
+      "f1_score": 0.8343,
+      "roc_auc": 0.9796,
+      "pr_auc": 0.785,
+      "confusion_matrix": {
+        "tn": 56644,
+        "fp": 7,
+        "fn": 22,
+        "tp": 73
+      }
+    }
+  ],
+  "dataset_stats": {
+    "initial_rows": 284807,
+    "initial_columns": 31,
+    "missing_values_total": 0,
+    "target_missing_dropped": 0,
+    "duplicates_removed": 1081,
+    "cleaned_rows": 283726,
+    "genuine_count": 283253,
+    "fraud_count": 473,
+    "fraud_percentage": 0.1667,
+    "amount_mean": 88.4727,
+    "amount_median": 22.0,
+    "amount_max": 25691.16,
+    "fraud_amount_mean": 123.8719,
+    "genuine_amount_mean": 88.4136,
+    "feature_dtypes": {
+      "Time": "float64",
+      "V1": "float64",
+      "V2": "float64",
+      "V3": "float64",
+      "V4": "float64",
+      "V5": "float64",
+      "V6": "float64",
+      "V7": "float64",
+      "V8": "float64",
+      "V9": "float64",
+      "V10": "float64",
+      "V11": "float64",
+      "V12": "float64",
+      "V13": "float64",
+      "V14": "float64",
+      "V15": "float64",
+      "V16": "float64",
+      "V17": "float64",
+      "V18": "float64",
+      "V19": "float64",
+      "V20": "float64",
+      "V21": "float64",
+      "V22": "float64",
+      "V23": "float64",
+      "V24": "float64",
+      "V25": "float64",
+      "V26": "float64",
+      "V27": "float64",
+      "V28": "float64",
+      "Amount": "float64",
+      "Class": "int64"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+2026-12-02 08:41:55,524 [ERROR] 
+[ERROR] Dataset file not found at: C:\Users\Hp\OneDrive\Desktop\Project_Fraud_Detection\credit-card-fraud-detection\dataset\creditcard.csv
+Please download the official Kaggle Credit Card Fraud Detection dataset:
+  https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud
+Place 'creditcard.csv' inside: C:\Users\Hp\OneDrive\Desktop\Project_Fraud_Detection\credit-card-fraud-detection\dataset
+Do not substitute another dataset.
+
+2026-12-02 08:55:43,871 [INFO] Loading dataset from C:\Users\Hp\OneDrive\Desktop\Project_Fraud_Detection\credit-card-fraud-detection\dataset\creditcard.csv ...
+2026-12-02 08:55:47,316 [INFO] Removed 1081 exact duplicate rows prior to train-test split.
+2026-12-02 08:55:47,329 [INFO] Dataset Summary | Initial: (284807, 31) | Duplicates Removed: 1081 | Cleaned: 283726 | Genuine: 283253 | Fraud: 473 (0.1667%)
+2026-12-02 08:55:56,981 [INFO] Generated 6 EDA visualizations in C:\Users\Hp\OneDrive\Desktop\Project_Fraud_Detection\credit-card-fraud-detection\reports\graphs
+2026-12-02 08:55:57,163 [INFO] Stratified split complete | Train: 226980 (fraud=378) | Untouched Test: 56746 (fraud=95)
+2026-12-02 08:55:59,164 [INFO] Validation Imbalance Strategy Check (LogReg PR-AUC) | Class Weights: 0.8138 | SMOTE: 0.8255
+2026-12-02 08:55:59,165 [INFO] Training Logistic Regression (Class Weights (balanced))...
+2026-12-02 08:56:00,292 [INFO] Logistic Regression | Thr=0.90 | Acc=0.9958 | Prec=0.2625 | Rec=0.8316 | F1=0.3990 | ROC-AUC=0.9657 | PR-AUC=0.6719
+2026-12-02 08:56:00,292 [INFO] Training Decision Tree (Class Weights (balanced))...
+2026-12-02 08:56:11,553 [INFO] Decision Tree | Thr=0.10 | Acc=0.9952 | Prec=0.2256 | Rec=0.7789 | F1=0.3499 | ROC-AUC=0.8887 | PR-AUC=0.5375
+2026-12-02 08:56:11,553 [INFO] Training Random Forest (Class Weights (balanced_subsample))...
+2026-12-02 08:56:40,273 [INFO] Random Forest | Thr=0.55 | Acc=0.9995 | Prec=0.9452 | Rec=0.7263 | F1=0.8214 | ROC-AUC=0.9320 | PR-AUC=0.8125
+2026-12-02 08:56:40,274 [INFO] Training Gradient Boosting (SMOTE (sampling_strategy=0.2, train-only))...
+2026-12-02 09:04:39,823 [INFO] Gradient Boosting | Thr=0.90 | Acc=0.9995 | Prec=0.9125 | Rec=0.7684 | F1=0.8343 | ROC-AUC=0.9796 | PR-AUC=0.7850
+2026-12-02 09:04:39,824 [INFO] Selected Best Model: Gradient Boosting (PR-AUC=0.7850, F1=0.8343, Recall=0.7684, Precision=0.9125, Threshold=0.90)
+2026-12-02 09:04:46,026 [INFO] Saved 8 evaluation charts in C:\Users\Hp\OneDrive\Desktop\Project_Fraud_Detection\credit-card-fraud-detection\reports\graphs
+2026-12-02 09:04:50,745 [INFO] Saved model artifacts to C:\Users\Hp\OneDrive\Desktop\Project_Fraud_Detection\credit-card-fraud-detection\models and PDF report to C:\Users\Hp\OneDrive\Desktop\Project_Fraud_Detection\credit-card-fraud-detection\reports\model_evaluation.pdf
+2026-12-02 09:04:50,746 [INFO] Training pipeline completed successfully.

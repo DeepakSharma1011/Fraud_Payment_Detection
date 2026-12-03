@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Home | Credit Card Fraud Shield{% endblock %}
+{% block page_heading %}Home &mdash; Banking Fraud Detection System{% endblock %}
+
+{% block content %}
+<section class="hero-card">
+    <div class="hero-text">
+        <span class="badge badge-blue">Academic ML Capstone</span>
+        <h1>Credit Card Fraud Detection Using Machine Learning</h1>
+        <p>
+            An end-to-end financial security intelligence system trained on the official Kaggle
+            Credit Card Fraud Detection dataset in Google Colab, persisted with Joblib, and deployed
+            with a Flask + SQLite backend for single and batch transaction risk scoring.
+        </p>
+        <div class="hero-actions">
+            <a href="{{ url_for('predict_page') }}" class="btn btn-primary">
+                <i class="fa-solid fa-play"></i> Get Started
+            </a>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline">
+                <i class="fa-solid fa-gauge-high"></i> Open Dashboard
+            </a>
+        </div>
+    </div>
+    <div class="hero-panel">
+        <div class="panel-metric">
+            <span class="label">Pipeline Status</span>
+            <strong class="{% if model_ready %}text-success{% else %}text-warning{% endif %}">
+                {% if model_ready %}Active ({{ active_model_name }}){% else %}Awaiting Model Files{% endif %}
+            </strong>
+        </div>
+        <div class="panel-metric">
+            <span class="label">Feature Schema</span>
+            <strong>30 Inputs (Time, V1&ndash;V28, Amount)</strong>
+        </div>
+        <div class="panel-metric">
+            <span class="label">Leakage Safeguards</span>
+            <strong>Pre-split Deduplication &amp; Train-Only SMOTE</strong>
+        </div>
+        <div class="panel-metric">
+            <span class="label">Persistence Engine</span>
+            <strong>SQLite (transactions.db)</strong>
+        </div>
+    </div>
+</section>
+
+<section class="grid-3">
+    <div class="card">
+        <div class="card-icon blue"><i class="fa-solid fa-brain"></i></div>
+        <h3>Four-Model ML Benchmark</h3>
+        <p>Compares Logistic Regression, Decision Tree, Random Forest, and Gradient Boosting using PR-AUC, F1, Recall, Precision, and ROC-AUC on an untouched stratified test split.</p>
+    </div>
+    <div class="card">
+        <div class="card-icon emerald"><i class="fa-solid fa-file-csv"></i></div>
+        <h3>Single &amp; Batch CSV Screening</h3>
+        <p>Validate all 30 transaction features interactively or upload multi-row CSV files for instant vectorized scoring, SQLite auditing, and downloadable prediction exports.</p>
+    </div>
+    <div class="card">
+        <div class="card-icon amber"><i class="fa-brands fa-google-drive"></i></div>
+        <h3>Colab &amp; Google Drive Sync</h3>
+        <p>Designed for personal Google Colab execution with automatic storage of trained pipelines, charts, CSV/JSON/Excel metrics, and a 25-section PDF report in Google Drive.</p>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h2>Technology Stack Overview</h2>
+    </div>
+    <div class="tech-grid">
+        <div class="tech-chip"><i class="fa-brands fa-python"></i> Python &amp; Flask</div>
+        <div class="tech-chip"><i class="fa-solid fa-gears"></i> Scikit-learn &amp; Imbalanced-learn</div>
+        <div class="tech-chip"><i class="fa-solid fa-table"></i> Pandas &amp; NumPy</div>
+        <div class="tech-chip"><i class="fa-solid fa-database"></i> SQLite3</div>
+        <div class="tech-chip"><i class="fa-solid fa-chart-area"></i> Chart.js, Matplotlib &amp; Seaborn</div>
+        <div class="tech-chip"><i class="fa-solid fa-file-pdf"></i> Joblib &amp; ReportLab PDF</div>
+    </div>
+</section>
+{% endblock %}
